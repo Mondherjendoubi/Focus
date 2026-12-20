@@ -4,9 +4,17 @@ const title = 'tutorex'
 const description = 'Your study buddy — start a focus session, keep your streak, see where your time actually goes.'
 
 // Read at BUILD time, not run time. Everything below is baked into the static
-// shell by `nuxt generate`, so the deploy platform must have PUBLIC_SITE_URL
-// set when the build runs — setting it afterwards changes nothing.
-const siteUrl = (process.env.PUBLIC_SITE_URL ?? 'http://localhost:3000').replace(/\/$/, '')
+// shell by `nuxt generate`, so an override must be set when the build runs.
+//
+// Defaults to the live domain, not localhost: social crawlers and Google only
+// ever see the deployed build, and a wrong value there breaks every link
+// preview and points the canonical at another site. PUBLIC_SITE_URL can still
+// override it (a staging deploy), but the `.env.example` placeholder is
+// ignored — it once shipped to production and sent every og:* and canonical
+// URL to tutorex.example.com.
+const productionUrl = 'https://tutorex.org'
+const envSiteUrl = process.env.PUBLIC_SITE_URL?.trim()
+const siteUrl = (envSiteUrl && !envSiteUrl.includes('example.com') ? envSiteUrl : productionUrl).replace(/\/$/, '')
 const ogImageUrl = `${siteUrl}/og-image.png`
 
 // https://nuxt.com/docs/api/configuration/nuxt-config
