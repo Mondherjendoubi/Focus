@@ -24,6 +24,14 @@ export default defineNuxtConfig({
     '@nuxt/ui'
   ],
 
+  // Every table is behind RLS keyed on auth.uid(), so the server has no
+  // session to query with. Rendering client-side keeps auth in one place.
+  ssr: false,
+
+  devtools: {
+    enabled: true
+  },
+
   /**
    * Every static head tag lives HERE, not in `app.vue`.
    *
@@ -131,28 +139,20 @@ export default defineNuxtConfig({
           innerHTML: JSON.stringify({
             '@context': 'https://schema.org',
             '@type': 'WebApplication',
-            name: title,
+            'name': title,
             description,
-            url: siteUrl,
-            applicationCategory: 'EducationalApplication',
-            operatingSystem: 'Any',
-            offers: {
+            'url': siteUrl,
+            'applicationCategory': 'EducationalApplication',
+            'operatingSystem': 'Any',
+            'offers': {
               '@type': 'Offer',
-              price: '0',
-              priceCurrency: 'USD'
+              'price': '0',
+              'priceCurrency': 'USD'
             }
           })
         }
       ]
     }
-  },
-
-  // Every table is behind RLS keyed on auth.uid(), so the server has no
-  // session to query with. Rendering client-side keeps auth in one place.
-  ssr: false,
-
-  devtools: {
-    enabled: true
   },
 
   css: ['~/assets/css/main.css'],

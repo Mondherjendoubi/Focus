@@ -6,7 +6,7 @@ definePageMeta({ layout: false })
 useSeoMeta({ title: 'Sign in' })
 
 const route = useRoute()
-const { signInWithPassword, isLoggedIn, ready } = useAuth()
+const { signInWithPassword, isLoggedIn, isGuest, ready } = useAuth()
 
 const state = reactive({
   email: '',
@@ -29,7 +29,8 @@ function redirectTarget(): string {
 // `ready` once the session is resolved; we react to both the initial resolve
 // and any later state change.
 watchEffect(() => {
-  if (ready.value && isLoggedIn.value) {
+  // FA-030 — a guest may be here to sign in to a real account. Let them.
+  if (ready.value && isLoggedIn.value && !isGuest.value) {
     navigateTo(redirectTarget(), { replace: true })
   }
 })

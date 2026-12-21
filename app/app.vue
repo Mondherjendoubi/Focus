@@ -127,6 +127,8 @@ useHead({
              safe-area inset because the bar does: a flat `pb-20` covers the
              bar's 57px on Android but not the 91px it becomes once iOS adds 34px
              for the home indicator. -->
+        <GuestBanner />
+
         <UMain class="flex-1 pb-[calc(5rem+env(safe-area-inset-bottom))] lg:pb-0">
           <NuxtPage />
         </UMain>

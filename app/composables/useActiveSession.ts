@@ -26,6 +26,7 @@ import type { BlockKind, BlockPause, Session, SessionBlock, SessionStatus } from
  */
 export function useActiveSession() {
   const supabase = useSupabase()
+  const { track } = useTrack()
   const { isLoggedIn } = useAuth()
   const { profile, load: loadProfile } = useProfile()
 
@@ -237,6 +238,7 @@ export function useActiveSession() {
       loading.value = false
       return
     }
+    track('timer_start')
     // The RPC also abandons any prior active session and its open block+pause,
     // so we clear those locally rather than trust stale refs.
     session.value = data as Session

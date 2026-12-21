@@ -96,8 +96,8 @@ const features = [
           >
             Sign in
           </UButton>
-          <UButton to="/signup">
-            Start free
+          <UButton to="/try">
+            Try it now
           </UButton>
         </template>
       </nav>
@@ -130,19 +130,23 @@ const features = [
               </UButton>
               <template v-else>
                 <UButton
-                  to="/signup"
+                  to="/try"
                   size="xl"
+                  icon="i-lucide-timer"
                 >
-                  Start free
+                  Try it now
                 </UButton>
                 <UButton
-                  to="/login"
+                  to="/signup"
                   size="xl"
                   color="neutral"
                   variant="outline"
                 >
-                  Sign in
+                  Create account
                 </UButton>
+                <p class="basis-full text-sm text-muted">
+                  No sign-up needed to try. Make an account when you want to keep your sessions.
+                </p>
               </template>
             </div>
           </div>
@@ -233,11 +237,11 @@ const features = [
             every day you showed up, and how far past your goal you went.
           </p>
           <UButton
-            :to="signedIn ? '/' : '/signup'"
+            :to="signedIn ? '/' : '/try'"
             size="xl"
             class="mt-8"
           >
-            {{ signedIn ? 'Open tutorex' : 'Start free' }}
+            {{ signedIn ? 'Open tutorex' : 'Try it now' }}
           </UButton>
         </div>
 
