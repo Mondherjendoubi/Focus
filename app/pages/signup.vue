@@ -5,7 +5,12 @@ definePageMeta({ layout: false })
 
 useSeoMeta({ title: 'Create account' })
 
-const { signUp, isLoggedIn, ready } = useAuth()
+const { signUp, upgradeGuest, isLoggedIn, isGuest, ready } = useAuth()
+const { track } = useTrack()
+
+// FA-030 — a guest is here to keep their trial, not to start over. Read once,
+// so the heading does not flip while the account is being upgraded.
+const savingGuest = ref(isGuest.value)
 
 const state = reactive({
   email: '',
@@ -24,7 +29,7 @@ const confirmationEmail = ref('')
 // `user` from the initial signUp response but there is no session yet, and we
 // want the inbox message to stay put.
 watchEffect(() => {
-  if (ready.value && isLoggedIn.value && !confirmationSent.value) {
+  if (ready.value && isLoggedIn.value && !isGuest.value && !confirmationSent.value && !pending.value) {
     navigateTo('/', { replace: true })
   }
 })
@@ -49,11 +54,11 @@ async function onSubmit(event: FormSubmitEvent<typeof state>) {
     // `signUp` calls the auth endpoint. The `handle_new_user` trigger on
     // auth.users creates the matching profile row — we never insert one
     // ourselves, and displayName travels via options.data.full_name.
-    const { needsConfirmation } = await signUp(
-      event.data.email,
-      event.data.password,
-      trimmedName.length > 0 ? trimmedName : undefined
-    )
+    const name = trimmedName.length > 0 ? trimmedName : undefined
+    const { needsConfirmation } = savingGuest.value
+      ? await upgradeGuest(event.data.email, event.data.password, name)
+      : await signUp(event.data.email, event.data.password, name)
+    track(savingGuest.value ? 'guest_saved' : 'signup')
     if (needsConfirmation) {
       // No session yet. Show a distinct state so the user knows to check
       // their inbox instead of landing on an empty, RLS-filtered app.
@@ -86,10 +91,12 @@ async function onSubmit(event: FormSubmitEvent<typeof state>) {
         >
           <div class="flex flex-col gap-1">
             <h1 class="text-2xl font-display font-semibold tracking-tight text-highlighted">
-              Create your account
+              {{ savingGuest ? 'Save your progress' : 'Create your account' }}
             </h1>
             <p class="text-sm text-muted">
-              Set your first topic, start your first session. Should take a minute.
+              {{ savingGuest
+                ? 'Your topics and sessions move to the new account.'
+                : 'Set your first topic, start your first session. Should take a minute.' }}
             </p>
           </div>
         </template>
@@ -204,7 +211,7 @@ async function onSubmit(event: FormSubmitEvent<typeof state>) {
             :disabled="pending"
             icon="i-lucide-user-plus"
           >
-            Create account
+            {{ savingGuest ? 'Save my progress' : 'Create account' }}
           </UButton>
         </UForm>
 
