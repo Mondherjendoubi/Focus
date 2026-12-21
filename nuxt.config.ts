@@ -28,6 +28,10 @@ export default defineNuxtConfig({
   // session to query with. Rendering client-side keeps auth in one place.
   ssr: false,
 
+  devtools: {
+    enabled: true
+  },
+
   /**
    * Every static head tag lives HERE, not in `app.vue`.
    *
@@ -149,10 +153,6 @@ export default defineNuxtConfig({
         }
       ]
     }
-  },
-
-  devtools: {
-    enabled: true
   },
 
   css: ['~/assets/css/main.css'],
